@@ -1,6 +1,7 @@
 import Cocoa
 import WebKit
 import EventKit
+import UniformTypeIdentifiers
 
 // MARK: - Storage (~/Library/Application Support/Ra HQ/state.json)
 
@@ -196,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     @objc func importData() {
         let p = NSOpenPanel()
-        p.allowedFileTypes = ["json"]
+        p.allowedContentTypes = [UTType.json]
         p.message = "Choose a Ra HQ state.json to import. It replaces your current data."
         guard p.runModal() == .OK, let u = p.url, let s = try? String(contentsOf: u, encoding: .utf8),
               (try? JSONSerialization.jsonObject(with: Data(s.utf8))) != nil else { return }

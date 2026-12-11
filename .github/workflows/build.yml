@@ -10,7 +10,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ./build.sh
+      - run: ARCHS="arm64" ./build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: RaHQ-mac
