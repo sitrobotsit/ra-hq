@@ -63,18 +63,22 @@ final class CalendarBridge {
         var d = s
         while d < e {
             let next = cal.date(byAdding: .day, value: 1, to: d)!
-            let todays = all.filter { $0.startDate < next && $0.endDate > d || ($0.startDate == $0.endDate && $0.startDate >= d && $0.startDate < next) }
-                .sorted { ($0.isAllDay ? 0 : 1, $0.startDate) < ($1.isAllDay ? 0 : 1, $1.startDate) }
+            let todays: [(ev: EKEvent, st: Date, en: Date)] = all.compactMap { ev in
+                guard let st = ev.startDate else { return nil }
+                let en = ev.endDate ?? st
+                let overlaps = (st < next && en > d) || (st == en && st >= d && st < next)
+                return overlaps ? (ev, st, en) : nil
+            }.sorted { ($0.ev.isAllDay ? 0 : 1, $0.st) < ($1.ev.isAllDay ? 0 : 1, $1.st) }
             if !todays.isEmpty {
                 out += "\n── \(head.string(from: d)) ──────────\n"
-                for ev in todays {
+                for (ev, st, en) in todays {
                     let title = (ev.title ?? "").replacingOccurrences(of: "\n", with: " ")
                     out += "  \(title.isEmpty ? "(no title)" : title)\n"
                     if ev.isAllDay {
                         out += "  All day\n"
                     } else {
-                        let from = ev.startDate < d ? d : ev.startDate
-                        let to = ev.endDate > next ? next : ev.endDate
+                        let from = st < d ? d : st
+                        let to = en > next ? next : en
                         out += "  \(hm.string(from: from)) – \(hm.string(from: to))\n"
                     }
                     out += "  Calendar: \(ev.calendar.title)\n"
