@@ -16,6 +16,11 @@ rm build/RaHQ-*
 
 cp Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/. "$APP/Contents/Resources/web/"
+# Keep the data in this project's data/ folder (see DATA.md); skipped for CI builds.
+if [ -z "${CI:-}" ]; then
+  mkdir -p data
+  /usr/libexec/PlistBuddy -c "Add :RaHQDataDir string $PWD/data" "$APP/Contents/Info.plist"
+fi
 
 # App icon: icon/icon-1024.png -> AppIcon.icns
 ICONSET="build/AppIcon.iconset"; mkdir -p "$ICONSET"

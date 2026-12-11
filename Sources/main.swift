@@ -3,23 +3,42 @@ import WebKit
 import EventKit
 import UniformTypeIdentifiers
 
-// MARK: - Storage (~/Library/Application Support/Ra HQ/state.json)
+// MARK: - Storage
+// build.sh bakes the project's data/ folder into Info.plist (RaHQDataDir), so the data lives next to the code.
+// Without it (e.g. a CI build) the app falls back to ~/Library/Application Support/Ra HQ.
 
 enum Store {
-    static var url: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Ra HQ", isDirectory: true)
+    static let legacyDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Ra HQ", isDirectory: true)
+    static let dir: URL = {
+        if let p = Bundle.main.object(forInfoDictionaryKey: "RaHQDataDir") as? String, !p.isEmpty {
+            return URL(fileURLWithPath: p, isDirectory: true)
+        }
+        return legacyDir
+    }()
+    static var url: URL { dir.appendingPathComponent("state.json") }
+    /// The last content the page has seen (loaded, saved or pushed), so our own writes aren't echoed back.
+    static var last = ""
+
+    static func prepare() {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("state.json")
+        // First run with a project data folder: bring over data saved by earlier builds.
+        let old = legacyDir.appendingPathComponent("state.json")
+        if dir != legacyDir, !FileManager.default.fileExists(atPath: url.path),
+           FileManager.default.fileExists(atPath: old.path) {
+            try? FileManager.default.copyItem(at: old, to: url)
+        }
     }
-    static func load() -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
+    static func read() -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
+    static func load() -> String { let s = read(); last = s; return s }
     static func save(_ s: String) throws {
         // Keep one backup of the previous save, then write atomically.
-        let bak = url.deletingLastPathComponent().appendingPathComponent("state.backup.json")
+        let bak = dir.appendingPathComponent("state.backup.json")
         if FileManager.default.fileExists(atPath: url.path) {
             try? FileManager.default.removeItem(at: bak)
             try? FileManager.default.copyItem(at: url, to: bak)
         }
+        last = s
         try s.write(to: url, atomically: true, encoding: .utf8)
     }
 }
@@ -132,9 +151,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     var window: NSWindow!
     var web: WKWebView!
     let cal = CalendarBridge()
+    var watcher: DispatchSourceFileSystemObject?
+    var pending: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ n: Notification) {
         NSApp.appearance = NSAppearance(named: .darkAqua)
+        Store.prepare()
         buildMenu()
 
         let cfg = WKWebViewConfiguration()
@@ -167,6 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
 
+        watch()
         if let dir = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true) {
             web.loadFileURL(dir.appendingPathComponent("index.html"), allowingReadAccessTo: dir)
         }
@@ -200,6 +223,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         if action.navigationType == .linkActivated, let u = action.request.url, u.scheme == "http" || u.scheme == "https" {
             NSWorkspace.shared.open(u); decisionHandler(.cancel)
         } else { decisionHandler(.allow) }
+    }
+
+    // Live reload: when state.json is changed by something else (e.g. Claude), hand it to the page.
+    func watch() {
+        let fd = open(Store.dir.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let src = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .rename, .delete, .extend], queue: .main)
+        src.setEventHandler { [weak self] in
+            guard let self = self else { return }
+            self.pending?.cancel()
+            let w = DispatchWorkItem { [weak self] in self?.pushIfChanged() }
+            self.pending = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: w)
+        }
+        src.setCancelHandler { close(fd) }
+        src.resume()
+        watcher = src
+    }
+
+    func pushIfChanged() {
+        let s = Store.read()
+        guard !s.isEmpty, s != Store.last,
+              (try? JSONSerialization.jsonObject(with: Data(s.utf8))) != nil,
+              let arr = try? JSONSerialization.data(withJSONObject: [s]),
+              let lit = String(data: arr, encoding: .utf8) else { return }
+        Store.last = s
+        web.evaluateJavaScript("window.__rahqExternal&&window.__rahqExternal(\(lit)[0])", completionHandler: nil)
     }
 
     @objc func reload() { web.reload() }

@@ -4,7 +4,7 @@ Ra's personal planning dashboard as a native Mac app: week list, day list, progr
 
 The app is a small Swift shell around `Resources/index.html` (the same page that runs inside Claude). A shim (`Resources/shim.js`) gives the page its storage and calendar:
 
-- **Data** is saved to `~/Library/Application Support/Ra HQ/state.json` (the previous save is kept as `state.backup.json`).
+- **Data** is saved in `data/state.json` inside this folder when you build with `./build.sh` (see `DATA.md`; the previous save is kept as `state.backup.json`). The app reloads if the file is edited by something else.
 - **Calendar** comes straight from the Mac Calendar app via EventKit, so every calendar you have in it shows up. The first launch asks for Calendar access.
 
 ## Get the app

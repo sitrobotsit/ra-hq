@@ -4,6 +4,7 @@
   const db = { doc: () => ({
     set: (v) => N({ t: "save", data: JSON.stringify(v) }),
     onSnapshot: (ok, err) => {
+      window.__rahqExternal = (str) => { try { const d = JSON.parse(str); ok({ exists: true, data: () => d, metadata: { fromCache: false } }); } catch (e) {} };
       N({ t: "load" }).then((s) => {
         const d = s ? JSON.parse(s) : null;
         ok({ exists: !!d, data: () => d || {}, metadata: { fromCache: false } });
