@@ -120,6 +120,14 @@ struct BridgeError: LocalizedError {
 
 // MARK: - App
 
+/// Transparent strip along the top edge: dragging it moves the window.
+final class DragStrip: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 { window?.performZoom(nil) } else { window?.performDrag(with: event) }
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     var window: NSWindow!
     var web: WKWebView!
@@ -144,9 +152,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         window.title = "Ra HQ"
+        window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.backgroundColor = NSColor(red: 0.086, green: 0.098, blue: 0.071, alpha: 1)
-        window.contentView = web
+        let box = NSView()
+        web.frame = box.bounds; web.autoresizingMask = [.width, .height]
+        box.addSubview(web)
+        let strip = DragStrip(frame: NSRect(x: 0, y: box.bounds.height - 14, width: box.bounds.width, height: 14))
+        strip.autoresizingMask = [.width, .minYMargin]
+        box.addSubview(strip, positioned: .above, relativeTo: web)
+        window.contentView = box
         window.setFrameAutosaveName("RaHQMain")
         if !window.setFrameUsingName("RaHQMain") { window.center() }
         window.makeKeyAndOrderFront(nil)
