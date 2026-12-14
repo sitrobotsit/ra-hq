@@ -6,7 +6,7 @@
 --head:radial-gradient(circle 15px,#a3ab88 0,#7a8361 28%,#4d5540 56%,#2a2f21 74%,#0d0f09 90%,transparent 100%);--slot:linear-gradient(155deg,transparent 43%,#080a06 43% 53%,rgba(190,200,160,.35) 53% 58%,transparent 58%)}
 *{box-sizing:border-box}html{overflow-x:clip}.portw{margin:14px 14px 14px 10px}
 body{margin:0;min-height:100vh;overflow-x:clip;color:var(--tx);font:21px/1.15 'VT323',ui-monospace,monospace;background:linear-gradient(rgba(8,11,6,.62),rgba(8,11,6,.62)),var(--metal,none) 0 0/900px #161912}
-main{max-width:940px;margin:auto;padding:24px 14px 50px;display:grid;gap:36px}
+main{max-width:1800px;margin:auto;padding:38px 28px 50px;display:grid;gap:24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .plate{background:#050503;border:3px solid #a3a893;border-radius:4px;padding:2px 22px;box-shadow:0 0 0 3px #3b3e31,0 8px 14px rgba(0,0,0,.6),inset 0 0 12px #000}
 h1{margin:0;font-weight:400;font-size:44px;letter-spacing:.18em;color:#eef2dc;text-shadow:0 0 8px rgba(238,242,220,.4)}
@@ -30,8 +30,18 @@ radial-gradient(circle 8px,#a3ab88 0,#66704f 45%,#2a2f21 78%,#0d0f09 92%,transpa
 box-shadow:inset 0 0 0 2px #050503,inset 0 0 34px rgba(0,0,0,.95),0 0 0 3px #0f100a,0 0 0 5px rgba(205,212,185,.45),0 0 0 8px rgba(0,0,0,.4),0 0 20px rgba(93,255,160,.18);animation:fl 5s infinite}
 @keyframes fl{0%,100%{filter:brightness(1)}50%{filter:brightness(.94)}52%{filter:brightness(1.04)}}
 .scr::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.4))}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px}
-.hero .scr{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:clamp(360px,30vw,460px) minmax(0,1fr);gap:28px;align-items:start}
+.col{display:grid;gap:28px;align-content:start;min-width:0}
+.col-side .rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-top{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hl-top{display:flex;align-items:center;gap:8px}
+.hero-day{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+details.fold{margin-top:14px}
+details.fold summary{font-size:20px;color:var(--or);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::before{content:"▸"}
+details.fold[open] summary::before{content:"▾"}
+details.fold[open] summary{margin-bottom:6px}
 .portw{position:relative;flex:none;margin:8px}
 .portw::before{content:"";position:absolute;inset:-14px;background:radial-gradient(circle,#c9a84a 0 5px,#5b4a1a 6px,transparent 7px) top/16px 16px no-repeat,radial-gradient(circle,#c9a84a 0 5px,#5b4a1a 6px,transparent 7px) bottom/16px 16px no-repeat,radial-gradient(circle,#c9a84a 0 5px,#5b4a1a 6px,transparent 7px) left/16px 16px no-repeat,radial-gradient(circle,#c9a84a 0 5px,#5b4a1a 6px,transparent 7px) right/16px 16px no-repeat}
 .port{width:150px;height:150px;border-radius:50%;background:#020a05;overflow:hidden;position:relative;box-shadow:0 0 0 5px #a9ae98,0 0 0 10px #3b3e31,0 0 0 12px #bcc1ab,inset 0 0 30px #000}
@@ -59,28 +69,36 @@ label.t input:checked{background:var(--tl);box-shadow:0 0 10px var(--tl)}label.t
 :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 input[type=text],input[type=date],input[type=time],select,textarea{background:#020a05;border:2px solid var(--line);color:var(--tx);border-radius:6px;padding:3px 8px;font:inherit;color-scheme:dark;max-width:100%}
 textarea{width:100%;min-height:130px;resize:vertical}
-.week{display:grid;grid-template-columns:84px repeat(7,1fr);gap:5px;align-items:center}
+.week{display:grid;grid-template-columns:84px repeat(7,1fr);gap:5px;align-items:center;max-width:740px}
 .week button{aspect-ratio:1;border-radius:4px;border:2px solid var(--line);background:#031008;color:var(--tx);font:inherit;cursor:pointer;padding:0}
 .week button[aria-pressed=true]{background:var(--tl);border-color:var(--tl);color:#021208;text-shadow:none}.week button:disabled{opacity:.3;cursor:default}
 .add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.add input[type=text]:first-child{flex:1 1 100%}
 .ev{display:flex;gap:10px;padding:3px 0;border-top:1px dashed var(--line)}.ev b{flex:none;width:84px;color:var(--or);font-weight:400}.ev span{min-width:0;overflow-wrap:anywhere}
 .mot{text-align:center;color:var(--or);font-size:26px;margin:12px 0 0;text-shadow:0 0 8px rgba(255,207,94,.4)}
 #status{font-size:18px;color:#b9bea8;text-align:center;text-shadow:0 2px 4px #000}
-@media(max-width:520px){.card{padding:26px 18px;border-radius:24px}.scr{padding:12px}.week{grid-template-columns:70px repeat(7,1fr);gap:3px}.port{width:96px;height:96px}.big{font-size:60px}h1{font-size:32px}.ms{margin-left:0}}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.col-main{order:1}.col-side{order:2}.col-side .rings{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}}
+@media(max-width:520px){main{padding:32px 14px 40px}.card{padding:26px 18px;border-radius:24px}.scr{padding:12px}.week{grid-template-columns:70px repeat(7,1fr);gap:3px}.port{width:96px;height:96px}.big{font-size:60px}h1{font-size:32px}.ms{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.scr,.led{animation:none}}
 </style></head><body><main>
 <header><div class="plate"><h1>RA·HQ</h1></div><div class="hdr"><button class="btn" id="inst" type="button" hidden>Install as app</button><span class="led"></span><small id="today"></small></div></header>
-<section class="card hero"><div class="hl"><small>TODAY</small><div class="big" id="dN"></div><div id="dW"></div></div>
-<div class="ms"><h3 style="margin:0">Countdown</h3><input type="text" id="msL" placeholder="Label (e.g. Minorca)" aria-label="Countdown label"><input type="date" id="msD" aria-label="Countdown date"><div><b id="msN"></b> <small id="msU"></small></div></div></section>
+<div class="layout">
+<div class="col col-side">
 <section class="card"><h2>Gauges</h2><div class="rings" id="rings"></div><p class="mot" id="mot"></p></section>
+<section class="card"><h2>Backlog</h2><div id="bl"></div></section>
+<section class="card"><h2>For Claude</h2><small>Tasks tagged CL. Say "do the Claude list" and I'll start.</small><div id="cl"></div></section>
+</div>
+<div class="col col-main">
+<section class="card hero"><div class="hero-top"><div class="hl"><div class="hl-top"><small id="dL">TODAY</small><button class="mini" id="dBack" type="button" hidden>← today</button></div><div class="big" id="dN"></div><div id="dW"></div></div>
+<div class="ms"><h3 style="margin:0">Countdown</h3><input type="text" id="msL" placeholder="Label (e.g. Minorca)" aria-label="Countdown label"><input type="date" id="msD" aria-label="Countdown date"><div><b id="msN"></b> <small id="msU"></small></div></div></div>
+<div class="hero-day"><div class="tabs" id="tabs"></div><h3 style="margin-top:6px">Tasks</h3><div id="dl"></div><h3>Calendars · CET</h3><div id="cal" class="mu">Loading calendar…</div>
+<details class="fold"><summary>Add event</summary><form id="add" class="add"><input type="text" id="aT" placeholder="What is it?" required aria-label="Title"><select id="aC" aria-label="Calendar"></select><input type="date" id="aD" required aria-label="Date"><input type="time" id="aH" aria-label="Start time, blank for all day"><select id="aL" aria-label="Length"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><button id="aB">Add</button></form><small id="aS">Leave time blank for all day.</small></details></div></section>
 <section class="card"><h2>Week</h2><div class="nav"><button id="wp" aria-label="Previous week">‹</button><b id="wl"></b><button id="wn" aria-label="Next week">›</button><button id="wt">This week</button><button id="wr" title="Move unfinished tasks to next week">Roll over ›</button></div>
 <form id="tf" class="add"><input type="text" id="tT" placeholder="Add a task…" required aria-label="Task"><input type="text" id="tP" list="pl" placeholder="Project" aria-label="Project"><datalist id="pl"></datalist><select id="tW" aria-label="Where"><option value="w">This week</option><option value="b">Backlog</option></select><button>Add</button></form>
 <div id="wk"></div></section>
-<section class="card"><h2>Day</h2><div class="tabs" id="tabs"></div><h3 style="margin-top:6px">Tasks</h3><div id="dl"></div><h3>Calendars · CET</h3><div id="cal" class="mu">Loading calendar…</div>
-<h3>Add event</h3><form id="add" class="add"><input type="text" id="aT" placeholder="What is it?" required aria-label="Title"><select id="aC" aria-label="Calendar"></select><input type="date" id="aD" required aria-label="Date"><input type="time" id="aH" aria-label="Start time, blank for all day"><select id="aL" aria-label="Length"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><button id="aB">Add</button></form><small id="aS">Leave time blank for all day.</small></section>
 <section class="card"><h2>Practice</h2><div class="week" id="pw"></div><p class="mu">Voice and guitar: 20 minutes before opening the laptop. Spanish: voice chat while cooking or walking. 10 minutes counts.</p></section>
-<div class="grid"><section class="card"><h2>Backlog</h2><div id="bl"></div></section><section class="card"><h2>For Claude</h2><small>Tasks tagged CL. Say "do the Claude list" and I'll start.</small><div id="cl"></div></section></div>
 <section class="card"><h2>Weekly review</h2><small>Shipped · slipped · top 3 for next week</small><textarea id="rv" aria-label="Weekly review notes"></textarea></section>
+</div>
+</div>
 <div id="status">Connecting…</div>
 </main>
 <script>
@@ -133,8 +151,9 @@ $("#rings").replaceChildren(ringEl("Week",...cnt(w)),ringEl(short(vd),...cnt(day
 const [wd,wn]=cnt(w),[dd,dn]=cnt(day),left=dn-dd;let m="Add a task and make today count.";
 if(wn&&wd===wn)m="Week cleared. Take the win.";else if(sk>=3)m=sk+"-day streak. Keep the chain going.";else if(vd===t0&&left>0)m=left+" to go today. Start with the smallest.";else if(wn-wd>0)m=(wn-wd)+" left this week. Pick one and go.";
 $("#mot").textContent=m}
-function renderHero(){const n=new Date(),t=TODAY(),td=T().filter(x=>x.d===t),[d,c]=cnt(td);$("#today").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
-$("#dN").textContent=n.getDate();$("#dW").textContent=n.toLocaleDateString("en-GB",{weekday:"long"})+" · "+(c?d+"/"+c+" done":"nothing scheduled");
+function renderHero(){const n=new Date(),t=TODAY(),isToday=vd===t,dObj=parse(vd),td=T().filter(x=>x.d===vd),[d,c]=cnt(td);$("#today").textContent=n.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+$("#dL").textContent=isToday?"TODAY":fmt(vd,{month:"short"}).toUpperCase();$("#dBack").hidden=isToday;
+$("#dN").textContent=dObj.getDate();$("#dW").textContent=fmt(vd,{weekday:"long"})+" · "+(c?d+"/"+c+" done":"nothing scheduled");
 const L=$("#msL"),D=$("#msD");if(document.activeElement!==L)L.value=S.msL||"";if(document.activeElement!==D)D.value=S.msD||"";
 const k=S.msD?diff(S.msD,t):null;$("#msN").textContent=k===null?"–":k>0?k:k===0?"NOW":"✓";$("#msU").textContent=k===null?"set a date":k>1?"days to go":k===1?"day to go":k===0?"today":"passed"}
 function renderPractice(){const ds=[...Array(7)].map((_,i)=>addD(vw,i)),w=[el("span"),...ds.map(d=>el("small",{textContent:"MTWTFSS"[ds.indexOf(d)],style:"text-align:center"}))],t=TODAY();
@@ -142,7 +161,7 @@ HAB.forEach(h=>{w.push(el("span",{textContent:h}));ds.forEach(d=>{const k="p_"+h
 function renderAll(){renderHero();renderRings();renderWeek();renderDay();renderPractice();list($("#bl"),T().filter(t=>!t.wk),"back","Backlog is empty.");list($("#cl"),T().filter(t=>t.o==="c"&&!t.done),"cl","Nothing tagged for Claude.");
 const rv=$("#rv");if(document.activeElement!==rv)rv.value=S["rev_"+vw]||""}
 function setWeek(w){vw=w;const t=TODAY();vd=(t>=w&&t<=addD(w,6))?t:w;EV=null;calErr=null;renderAll();loadCal()}
-$("#wp").onclick=()=>setWeek(addD(vw,-7));$("#wn").onclick=()=>setWeek(addD(vw,7));$("#wt").onclick=()=>setWeek(monday(TODAY()));
+$("#wp").onclick=()=>setWeek(addD(vw,-7));$("#wn").onclick=()=>setWeek(addD(vw,7));$("#wt").onclick=()=>setWeek(monday(TODAY()));$("#dBack").onclick=()=>setWeek(monday(TODAY()));
 $("#wr").onclick=()=>{const nx=addD(vw,7);mut(a=>a.forEach(t=>{if(t.wk===vw&&!t.done){t.wk=nx;t.d=null}}));setWeek(nx)};
 $("#tf").onsubmit=e=>{e.preventDefault();const t=$("#tT").value.trim();if(!t)return;const p=$("#tP").value.trim(),b=$("#tW").value==="b";mut(a=>a.push({id:uid(),t,p,wk:b?null:vw,d:null,done:false,o:""}));$("#tT").value=""};
 $("#msL").onchange=e=>{put("msL",e.target.value);renderHero()};$("#msD").onchange=e=>{put("msD",e.target.value);renderHero()};
@@ -198,7 +217,7 @@ for(let i=0;i<90;i++){const px=r()*W,py=r()*W,len=60+r()*280,w=2+r()*7;wr(()=>{c
 for(let i=0;i<14000;i++){const k=r(),a=r();x.fillStyle=k<.45?"rgba(0,0,0,"+a*.28+")":k<.72?"rgba(255,255,240,"+a*.2+")":"rgba(150,80,30,"+a*.3+")";rect(r()*W,r()*W,1+r()*2,1+r()*2)}
 for(let i=0;i<190;i++){const px=r()*W,py=r()*W,rw=3+r()*12,rh=2+r()*7,k=r();x.fillStyle="rgba(24,26,18,.85)";rect(px-1,py-1,rw+2,rh+2);x.fillStyle=k<.35?"rgba(140,76,36,.9)":"rgba(176,181,162,.85)";rect(px,py,rw,rh)}
 document.documentElement.style.setProperty("--metal","url("+c.toDataURL("image/jpeg",.82)+")")}catch(e){}
-const hero=document.querySelector(".hero .scr");
+const hero=document.querySelector(".hero-top")||document.querySelector(".hero .scr");
 if(hero&&window.THREE){try{const T=THREE,w=document.createElement("div"),p=document.createElement("div");w.className="portw";p.className="port";w.append(p);hero.prepend(w);
 const R=new T.WebGLRenderer({antialias:true});R.setClearColor(0x0a0502);p.append(R.domElement);
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);cam.position.z=5.2;

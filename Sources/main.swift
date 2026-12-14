@@ -170,7 +170,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.setValue(false, forKey: "drawsBackground")
         if #available(macOS 13.3, *) { web.isInspectable = true }
 
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1120, height: 900),
+        let screenFrame = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        window = NSWindow(contentRect: screenFrame,
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         window.title = "Ra HQ"
@@ -184,8 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         strip.autoresizingMask = [.width, .minYMargin]
         box.addSubview(strip, positioned: .above, relativeTo: web)
         window.contentView = box
-        window.setFrameAutosaveName("RaHQMain")
-        if !window.setFrameUsingName("RaHQMain") { window.center() }
+        window.setFrame(screenFrame, display: true)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
 
